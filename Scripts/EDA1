@@ -1,0 +1,71 @@
+--explore all countries our customers come from.
+
+select distinct country 
+from gold.dim_customers
+
+--Explore all categories 'The major divisions' 
+
+select distinct category, subcategory, product_name
+from gold.dim_products
+order by 1,2,3
+
+--Find the date of the first and last order 
+select min (order_date) as first_order_date, 
+		max (order_date) as last_order_date
+from gold.fact_sales
+
+-- How many years of sales are available 
+select datediff (year, min(order_date), max(order_date)) as order_range
+from gold.fact_sales
+
+--How many months of sales are available? 
+select datediff (month, min(order_date), max(order_date)) as order_range_months 
+from gold.fact_sales
+
+-- Find the youngest and oldest customer 
+
+select min(birthdate) as youngest, 
+	datediff (year, min(birthdate), getdate ()) as oldest_age, 
+	datediff(year, max(birthdate), getdate ()) as youngest_age, 
+	max(birthdate) as oldest 
+from gold.dim_customers
+
+--Find the Total Sales
+select sum(sales_amount) as total_sales 
+from gold.fact_sales
+
+--Find how many items are sold
+select sum(quantity) as total_quantity 
+from gold.fact_sales
+
+--Find the average selling price
+select avg(price) as avg_sp from gold.fact_sales
+
+--Find the Total number of Orders
+select count(order_number) as total_orders from gold.fact_sales
+
+select count(distinct order_number) as total_distinct_ordersfrom gold.fact_sales
+
+--Find the total number of products
+select count(product_name) as total_products from gold.dim_products
+
+--Find the total number of customers
+select count( customer_key) as total_customers from gold.dim_customers
+
+--Find the total number of customers that has placed an order
+select count(distinct customer_key) as total_customers from gold.fact_sales
+
+
+--Geneerate a report that shows all key metrics of the business 
+
+select 'Total Sales' as measure_name, sum(sales_amount) as measure_value from gold.fact_sales
+union all 
+select 'Total Quantity',  sum(quantity)  from gold.fact_sales
+union all 
+select 'Average Selling Price', avg(price)  from gold.fact_sales
+union all
+select 'Total Orders', count(distinct order_number) as total_orders from gold.fact_sales
+union all 
+select 'Total Products', count(product_name) as total_products from gold.dim_products
+union all 
+select 'Total customers', count( customer_key) as total_customers from gold.dim_customers
