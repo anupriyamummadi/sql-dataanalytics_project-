@@ -1,0 +1,46 @@
+-- Analyze sales performance over time 
+
+select
+	year(order_date) as orders_year, 
+	month(order_date) as orders_month,  
+	sum(sales_amount) as total_sales, 
+	count (distinct customer_key) as total_customers, 
+	sum(quantity) as total_quantity 
+from gold.fact_sales
+where order_date is not null 
+group by year (order_date), month(order_date)
+order by year (order_date), month(order_date) 
+
+-- using datetrunc function
+select
+	datetrunc(month,order_date) as orders_date,   
+	sum(sales_amount) as total_sales, 
+	count (distinct customer_key) as total_customers, 
+	sum(quantity) as total_quantity 
+from gold.fact_sales
+where order_date is not null 
+group by datetrunc(month,order_date)
+order by datetrunc(month,order_date) --output here is integer and will be sorted accordingly.  
+
+--using datetrunc(year)-- as as first one (year(order_date))
+select
+	datetrunc(year,order_date) as orders_date,   
+	sum(sales_amount) as total_sales, 
+	count (distinct customer_key) as total_customers, 
+	sum(quantity) as total_quantity 
+from gold.fact_sales
+where order_date is not null 
+group by datetrunc(year,order_date)
+order by datetrunc(year,order_date)
+
+
+--using format function
+select
+	format(order_date, 'yyyy-MMM') as orders_date,   
+	sum(sales_amount) as total_sales, 
+	count (distinct customer_key) as total_customers, 
+	sum(quantity) as total_quantity 
+from gold.fact_sales
+where order_date is not null 
+group by format(order_date, 'yyyy-MMM')
+order by format(order_date, 'yyyy-MMM') --the datatype of format function is string hence result will be formated by year
